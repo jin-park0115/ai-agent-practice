@@ -1,6 +1,7 @@
 ﻿import CrudPanel from './CrudPanel.jsx';
 import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import './app.css';
 
 // Turns a fetch outcome into one of: network failure, HTTP response with JSON body, HTTP response without JSON body.
 async function callQuery(question, live, token) {
@@ -269,18 +270,21 @@ function App() {
   }
 
   return (
-    <main style={{ maxWidth: 720, margin: '40px auto', padding: 24, fontFamily: 'system-ui' }}>
-      <h1>산업안전 AI — 강사용 PoC</h1>
-      <p>교육용 파일럿 · 현장 안전 판단을 대체하지 않습니다.</p>
-      <form onSubmit={ask}>
-        <textarea required maxLength={1000} value={question} onChange={(e) => setQuestion(e.target.value)} style={{ width: '100%' }} />
-        <p>
+    <main className="app">
+      <header className="hero">
+        <h1>나의 산업안전 AI. <span>근거로 답하는 가장 안전한 방법.</span></h1>
+        <p>교육용 파일럿 · 현장 안전 판단을 대체하지 않습니다.</p>
+      </header>
+      <form onSubmit={ask} className="glass">
+        <textarea required maxLength={1000} value={question} onChange={(e) => setQuestion(e.target.value)}
+                  placeholder="예: 안전대 착용 전 점검사항은 무엇인가요?" aria-label="질문" />
+        <div className="row">
           <label>
             <input type="checkbox" checked={live} onChange={(e) => setLive(e.target.checked)} /> LIVE (승인된 환경만)
           </label>
-        </p>
-        {live && <input type="password" placeholder="PoC token" value={token} onChange={(e) => setToken(e.target.value)} />}
-        <button disabled={busy}>{busy ? '실행 중' : '질문'}</button>
+          {live && <input type="password" placeholder="PoC token" value={token} onChange={(e) => setToken(e.target.value)} />}
+          <button disabled={busy}>{busy ? '실행 중' : '질문'}</button>
+        </div>
       </form>
       {result && (
         <section>
@@ -297,6 +301,20 @@ function App() {
               ))}
             </p>
           )}
+          <section aria-label="검색 후보 근거" className="sources">
+            <h2>검색 후보 근거</h2>
+            {Array.isArray(result.body?.sources) && result.body.sources.length > 0 ? (
+              <ul>
+                {result.body.sources.map((source, index) => (
+                  <li key={source.id ?? index}>
+                    {source.source ?? '출처 미확인'} · 페이지 {source.page ?? '미확인'}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p>표시할 검색 후보가 없습니다.</p>
+            )}
+          </section>
           {result.body !== null && <pre id="body" style={{ whiteSpace: 'pre-wrap' }}>{JSON.stringify(result.body, null, 2)}</pre>}
         </section>
       )}
